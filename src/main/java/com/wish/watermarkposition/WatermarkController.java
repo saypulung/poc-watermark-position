@@ -5,6 +5,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -18,6 +19,7 @@ public class WatermarkController {
 
     @FXML private ImageView baseImageView;
     @FXML private ImageView watermarkView;
+    @FXML private StackPane previewPane;
 
     private Image baseImage;
     private Image watermarkImage;
@@ -32,6 +34,20 @@ public class WatermarkController {
         marginXSlider.valueProperty().addListener((a,b,c)-> update());
         marginYSlider.valueProperty().addListener((a,b,c)-> update());
         scaleSlider.valueProperty().addListener((a,b,c)-> update());
+
+        // re-layout when container resizes
+        previewPane.widthProperty().addListener((a,b,c) -> fitToContainer());
+        previewPane.heightProperty().addListener((a,b,c) -> fitToContainer());
+    }
+
+    private void fitToContainer() {
+        double pw = previewPane.getWidth();
+        double ph = previewPane.getHeight();
+        if (pw > 0 && ph > 0) {
+            baseImageView.setFitWidth(pw);
+            baseImageView.setFitHeight(ph);
+            update();
+        }
     }
 
     @FXML
@@ -40,9 +56,7 @@ public class WatermarkController {
         if (file != null) {
             baseImage = new Image(file.toURI().toString());
             baseImageView.setImage(baseImage);
-            baseImageView.setFitWidth(800);
-            baseImageView.setFitHeight(600);
-            update();
+            fitToContainer();
         }
     }
 
@@ -64,10 +78,20 @@ public class WatermarkController {
     private void update() {
         if (baseImage == null || watermarkImage == null) return;
 
-        double imgW = baseImageView.getFitWidth();
-        double imgH = baseImageView.getFitHeight();
+        double fitW = baseImageView.getFitWidth();
+        double fitH = baseImageView.getFitHeight();
 
-        // scale watermark
+        // Calculate actual displayed image dimensions respecting aspect ratio
+        double origW = baseImage.getWidth();
+        double origH = baseImage.getHeight();
+        double scaleX = fitW / origW;
+        double scaleY = fitH / origH;
+        double effectiveScale = Math.min(scaleX, scaleY);
+
+        double imgW = origW * effectiveScale;
+        double imgH = origH * effectiveScale;
+
+        // scale watermark relative to actual displayed image size
         double scaleRatio = scaleSlider.getValue();
         double wmWidth = imgW * scaleRatio;
 
@@ -76,6 +100,18 @@ public class WatermarkController {
 
         double wmW = wmWidth;
         double wmH = watermarkImage.getHeight() * (wmW / watermarkImage.getWidth());
+
+        // clamp watermark so it never exceeds the displayed image bounds
+        if (wmW > imgW) {
+            wmW = imgW;
+            wmH = watermarkImage.getHeight() * (wmW / watermarkImage.getWidth());
+            watermarkView.setFitWidth(wmW);
+        }
+        if (wmH > imgH) {
+            wmH = imgH;
+            wmW = watermarkImage.getWidth() * (wmH / watermarkImage.getHeight());
+            watermarkView.setFitWidth(wmW);
+        }
 
         double marginX = imgW * marginXSlider.getValue();
         double marginY = imgH * marginYSlider.getValue();
@@ -129,8 +165,16 @@ public class WatermarkController {
                 break;
         }
 
-        watermarkView.setTranslateX(x - imgW / 2);
-        watermarkView.setTranslateY(y - imgH / 2);
+        // clamp position so watermark stays within the displayed image bounds
+        x = Math.max(0, Math.min(x, imgW - wmW));
+        y = Math.max(0, Math.min(y, imgH - wmH));
+
+        // StackPane centers both children, so (0,0) translate = centered.
+        // To place watermark top-left at (x,y) relative to image top-left:
+        //   offsetX = (x + wmW/2) - imgW/2  = x - (imgW - wmW) / 2
+        //   offsetY = (y + wmH/2) - imgH/2  = y - (imgH - wmH) / 2
+        watermarkView.setTranslateX(x - (imgW - wmW) / 2.0);
+        watermarkView.setTranslateY(y - (imgH - wmH) / 2.0);
     }
 
     @FXML
