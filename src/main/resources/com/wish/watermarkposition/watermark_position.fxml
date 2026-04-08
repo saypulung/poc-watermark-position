@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.wish.watermarkposition.WatermarkController">
+
+    <!-- LEFT: Controls -->
+    <left>
+        <VBox spacing="10" style="-fx-padding: 10; -fx-pref-width: 260;">
+
+            <Label text="Watermark Settings" style="-fx-font-size: 16; -fx-font-weight: bold;" />
+
+            <Label text="Position"/>
+            <ComboBox fx:id="positionBox"/>
+
+            <Label text="Margin X (%)"/>
+            <Slider fx:id="marginXSlider" min="0" max="0.2" value="0.03" blockIncrement="0.01"/>
+
+            <Label text="Margin Y (%)"/>
+            <Slider fx:id="marginYSlider" min="0" max="0.2" value="0.03" blockIncrement="0.01"/>
+
+            <Label text="Scale (%)"/>
+            <Slider fx:id="scaleSlider" min="0.05" max="0.5" value="0.15" blockIncrement="0.01"/>
+
+            <Separator/>
+
+            <Button text="Load Base Image" onAction="#onLoadBase"/>
+            <Button text="Load Watermark" onAction="#onLoadWatermark"/>
+            <Button text="Export Config JSON" onAction="#onExport"/>
+
+        </VBox>
+    </left>
+
+    <!-- CENTER: Preview -->
+    <center>
+        <StackPane fx:id="previewPane" style="-fx-background-color: #333;">
+            <ImageView fx:id="baseImageView" preserveRatio="true"/>
+            <ImageView fx:id="watermarkView" preserveRatio="true"/>
+        </StackPane>
+    </center>
+
+</BorderPane>
