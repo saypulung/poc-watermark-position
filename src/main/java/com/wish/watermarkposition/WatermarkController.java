@@ -154,12 +154,12 @@ public class WatermarkController {
                 y = imgH - wmH - marginY;
                 break;
 
-            case CENTER_LEFT:
+            case LEFT_CENTER:
                 x = marginX;
                 y = (imgH - wmH) / 2;
                 break;
 
-            case CENTER_RIGHT:
+            case RIGHT_CENTER:
                 x = imgW - wmW - marginX;
                 y = (imgH - wmH) / 2;
                 break;
@@ -181,7 +181,7 @@ public class WatermarkController {
     private void onExport() {
         try {
             Config config = new Config(
-                    positionBox.getValue().name(),
+                    positionBox.getValue().getLabel(),
                     marginXSlider.getValue(),
                     marginYSlider.getValue(),
                     scaleSlider.getValue()
